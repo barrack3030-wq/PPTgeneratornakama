@@ -193,6 +193,7 @@ export default function Wizard({ id }: { id: string }) {
                 <Select label="Source References" value={p.advanced.sources} options={['Cantumkan hanya sumber yang ada di materi', 'Tambahkan slide/catatan referensi dari materi', 'Tanpa referensi']} onChange={sources => adv({ sources })} />
               </div></details>
               <details className="card"><summary className="h2">Tipografi & gaya bahasa</summary><div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <Select label="Gaya Bahasa" value={p.advanced.writing ?? 'Formal Baku'} options={['Formal Baku', 'Bebas (bawaan AI)']} onChange={writing => adv({ writing })} />
                 <Select label="Typography Style" value={p.advanced.typography} options={['Sans-serif modern', 'Serif elegan', 'Judul serif + isi sans', 'Geometris', 'Humanis']} onChange={typography => adv({ typography })} />
                 <Select label="Title Style" value={p.advanced.titleStyle} options={['Pernyataan pesan utama', 'Judul singkat', 'Pertanyaan pemantik']} onChange={titleStyle => adv({ titleStyle })} />
                 <Select label="Formality Level" value={p.advanced.formality} options={['Sangat formal', 'Formal', 'Semi-formal', 'Santai profesional']} onChange={formality => adv({ formality })} />
@@ -219,7 +220,7 @@ export default function Wizard({ id }: { id: string }) {
                   ['Logo Profile', brand ? brand.profileName : 'No Branding', 3],
                   ['Logo Placement', brand?.logoBlob ? `${LOGO_MODES.find(m => m[0] === p.look.logo.mode)![1]} · ${LOGO_POS.find(m => m[0] === p.look.logo.pos)![1]} · ${p.look.logo.size}%` : 'Tanpa logo', 3],
                   ['Visual Assets', places.length ? places.map(x => `${x.asset.name} → ${x.slides.length ? 'Slide ' + x.slides.join(', ') : 'referensi'}`).join('; ') : 'Tidak ada', 3],
-                  ['Advanced Settings', `${p.advanced.detail}, kepadatan ${p.advanced.density.toLowerCase()}, maks. ${p.advanced.bullets} bullet, ${p.advanced.typography}${p.advanced.special ? ', + instruksi khusus' : ''}`, 4],
+                  ['Advanced Settings', `${p.advanced.detail}, kepadatan ${p.advanced.density.toLowerCase()}, maks. ${p.advanced.bullets} bullet, bahasa ${p.advanced.writing ?? 'Formal Baku'}, ${p.advanced.typography}${p.advanced.special ? ', + instruksi khusus' : ''}`, 4],
                 ] as [string, string, number][]).map(([k, v, s]) => (
                   <div key={k} className="grid grid-cols-[9rem_1fr_auto] gap-3 py-2"><dt className="text-stone-500">{k}</dt><dd className="min-w-0 break-words">{v}</dd><button className="text-xs underline" onClick={() => goStep(s)}>Ubah</button></div>
                 ))}

@@ -10,7 +10,7 @@ export type Asset = { id: string; blob: Blob; fileName: string; name: string; de
 export type Assignment = { mode: 'auto' | 'manual' | 'unassigned'; slides: number[]; usage: string };
 export type Content = { mode: 'topic' | 'write' | 'upload'; topic: string; text: string; docName: string; docSize: number; docText: string };
 export type Purpose = { type: string; audience: string; language: string; slides: number; ratio: '16:9' | '4:3' | 'Portrait'; tone: string };
-export type Advanced = { detail: string; density: string; bullets: number; typography: string; titleStyle: string; formality: string; complexity: string; sources: string; special: string; cover: string; closing: string };
+export type Advanced = { detail: string; density: string; bullets: number; typography: string; titleStyle: string; formality: string; complexity: string; sources: string; special: string; cover: string; closing: string; writing?: string };
 export type Outputs = { json: string; visual: string; manifest: string; structure: string; full: string; generatedAt: number; edited: boolean };
 export type Project = {
   id: string; name: string; step: number; createdAt: number; updatedAt: number;

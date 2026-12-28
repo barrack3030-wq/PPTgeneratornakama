@@ -94,6 +94,7 @@ with sync_playwright() as p:
     open(OUT+'/json.txt','w').write(j); open(OUT+'/visual.txt','w').write(v); open(OUT+'/manifest.txt','w').write(m)
     spec=json.loads(j.split('## SPECIFICATION\n')[1])
     ok(30,'koperasi syariah' in j,'advanced diterapkan')
+    ok('bahasa','## Language quality' in j and 'official report' in j,'aturan gaya bahasa masuk prompt')
     ok(31,len(spec['slides'])==8 and spec['presentation']['language']=='English' and spec['presentation']['aspect_ratio']=='4:3','JSON prompt 8 slide')
     ok(32,v.count('## Slide ')==8,'visual prompts 8 slide')
     ok(33,'ASSET_03' in m and 'logo.png' in m,'manifest')

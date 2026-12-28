@@ -26,7 +26,7 @@ export const DEFAULT_GRADIENT: Gradient = { on: false, style: 'subtle', dir: 'di
 export const DEFAULT_LOGO: LogoCfg = { mode: 'all', pos: 'tr', size: 12, margin: 4, opacity: 100, watermark: 8, bg: 'auto', padding: 1 };
 export const DEFAULT_ADVANCED: Advanced = {
   detail: 'Seimbang', density: 'Sedang', bullets: 4, typography: 'Sans-serif modern', titleStyle: 'Pernyataan pesan utama',
-  formality: 'Formal', complexity: 'Sedang', sources: 'Cantumkan hanya sumber yang ada di materi', special: '', cover: '', closing: '',
+  formality: 'Formal', complexity: 'Sedang', sources: 'Cantumkan hanya sumber yang ada di materi', special: '', cover: '', closing: '', writing: 'Formal Baku',
 };
 
 export const TYPES = ['Business Presentation', 'Company Profile', 'Annual Report', 'Business Proposal', 'Pitch Deck', 'Academic Presentation', 'Training Materials', 'Seminar', 'Educational Presentation', 'Project Presentation', 'Strategic Planning', 'Financial Report', 'Product Presentation', 'Islamic Organization Presentation'];

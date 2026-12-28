@@ -60,6 +60,29 @@ function structure(p: Project, brand: Brand | undefined, outline: Slide[], place
   };
 }
 
+/** Aturan bahasa agar teks slide tidak terdengar seperti tulisan AI. Proyek lama ikut memakai Formal Baku. */
+function writingRules(p: Project) {
+  if (p.advanced.writing === 'Bebas (bawaan AI)') return '';
+  const id = p.purpose.language === 'Bahasa Indonesia';
+  const rules = id ? [
+    'Gunakan Bahasa Indonesia baku sesuai EYD: formal, lugas, dan tertata seperti laporan resmi yang ditulis manusia.',
+    'Kalimat pendek dan konkret, maksimal 15 kata per poin.',
+    'Judul slide berupa frasa jelas 3–7 kata, tanpa gaya slogan.',
+    'Semua poin dalam satu slide memakai pola kalimat yang sejajar.',
+    'Hindari kata dan pola klise: "di era digital", "tidak hanya... tetapi juga", "solusi inovatif", "sinergi", "transformasi", "mengoptimalkan", "memberdayakan", "holistik", "komprehensif", "revolusioner". Pengecualian: istilah yang memang ada di materi atau judul.',
+    'Jangan memakai tanda seru, pertanyaan retoris, emoji, atau pujian berlebihan.',
+    'Jangan menambah klaim yang tidak ada di materi.',
+    'Sebelum menjawab, baca ulang seluruh teks slide sebagai editor bahasa dan perbaiki kalimat yang kaku atau berulang.',
+  ] : [
+    'Write formal, plain, well-structured language, like an official report written by a careful human editor.',
+    'Keep points short and concrete (at most 15 words each), with parallel grammar within a slide.',
+    'Use clear 3–7 word titles, not slogans.',
+    'Avoid cliches, buzzwords, exclamation marks, rhetorical questions, emoji and inflated praise.',
+    'Do not add claims that are not in the source material. Proofread every slide before answering.',
+  ];
+  return `\n## Language quality (mandatory)\n${rules.map(r => `- ${r}`).join('\n')}\n`;
+}
+
 function jsonPrompt(p: Project, brand: Brand | undefined, spec: ReturnType<typeof structure>) {
   const a = p.advanced, lang = p.purpose.language === 'Follow Source Language' ? 'the same language as the source material' : p.purpose.language;
   const logo = hasLogo(p, brand);
@@ -82,7 +105,7 @@ You are a senior presentation strategist and designer. Create a complete ${p.pur
 - Vary layouts according to content; never reuse one template for every slide.
 - Use data accurately. NEVER invent statistics, names, dates, or sources. Mark missing information as "[Data belum tersedia]".
 - Use only relevant visuals; do not force every element onto each slide.
-
+${writingRules(p)}
 ## Preferences
 - Tone: ${p.purpose.tone}; formality: ${a.formality}
 - Content detail: ${a.detail}; text density: ${a.density}; visual complexity: ${a.complexity}
