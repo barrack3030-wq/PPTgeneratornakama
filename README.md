@@ -13,6 +13,9 @@ Data pengguna terikat pada alamat website. Jika pindah domain, lakukan Export Al
 - **Di PPT Studio:** tempel jawaban JSON dari Gemini pada halaman hasil, lalu *Download PPTX*.
 - **Di Gemini Canvas:** pakai tombol *Copy Prompt untuk Slide Gemini*, ekspor ke Google Slides, lalu unduh sebagai .pptx.
 
+## Gambar per slide
+Di halaman hasil: upload atau pilih gambar untuk tiap slide, acak dari galeri, atau isi slide kosong dengan hiasan abstrak warna brand. Tidak memakai internet.
+
 ## Pengembangan
     npm ci
     npm run dev

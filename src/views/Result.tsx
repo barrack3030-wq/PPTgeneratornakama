@@ -5,6 +5,8 @@ import { fullPrompt, generate, hasLogo, slidePrompt } from '../lib/prompts';
 import { buildPptx, parseDeck } from '../lib/pptx';
 import { backupZip, copy, download, projectZip, safeName, settingsJson } from '../lib/exports';
 
+import SlideImages from './SlideImages';
+
 const TABS = [['json', 'PPT JSON Prompt', 'PPT_JSON_Prompt'], ['visual', 'Visual Prompts', 'Visual_Prompts'], ['manifest', 'Asset Manifest', 'Asset_Manifest']] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -60,6 +62,7 @@ export default function Result({ id }: { id: string }) {
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-5">
+        <SlideImages project={p} brand={brand} />
         <section className="card space-y-3" aria-label="Buat PPTX">
           <h2 className="h2">Ingin file PowerPoint? Pilih salah satu</h2>
           <div className="rounded-xl border border-stone-200 p-4">
