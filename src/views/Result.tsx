@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../app-context';
 import type { Project } from '../types';
-import { fullPrompt, generate, hasLogo } from '../lib/prompts';
+import { fullPrompt, generate, hasLogo, slidePrompt } from '../lib/prompts';
+import { buildPptx, parseDeck } from '../lib/pptx';
 import { backupZip, copy, download, projectZip, safeName, settingsJson } from '../lib/exports';
 
 const TABS = [['json', 'PPT JSON Prompt', 'PPT_JSON_Prompt'], ['visual', 'Visual Prompts', 'Visual_Prompts'], ['manifest', 'Asset Manifest', 'Asset_Manifest']] as const;
@@ -21,6 +22,8 @@ export default function Result({ id }: { id: string }) {
   const [tab, setTab] = useState<Tab>('json');
   const [editing, setEditing] = useState(false);
   const [zipping, setZipping] = useState(false);
+  const [building, setBuilding] = useState(false);
+  const [pptError, setPptError] = useState('');
   const o = p?.outputs;
   if (!p || !o) return <p>Belum ada hasil. <button className="btn" onClick={() => app.go(p ? { name: 'wizard', id } : { name: 'home' })}>Kembali</button></p>;
   const brand = app.brands.find(b => b.id === p.brandId);
@@ -38,6 +41,15 @@ export default function Result({ id }: { id: string }) {
     catch (e) { app.toast('Gagal membuat ZIP: ' + (e as Error).message, true); }
     setZipping(false);
   };
+  const pptx = async () => {
+    setBuilding(true); setPptError('');
+    try {
+      const deck = parseDeck(p.answer ?? '');
+      download(`${safeName(p.name)}.pptx`, await buildPptx(p, brand, app.assets, deck));
+      app.toast(`PPTX ${deck.length} slide diunduh.`);
+    } catch (e) { setPptError((e as Error).message); }
+    setBuilding(false);
+  };
   const needs = (hasLogo(p, brand) ? 1 : 0) + Object.keys(p.assignments).filter(k => app.assets.some(a => a.id === k)).length;
   let count = 0;
   return (
@@ -47,6 +59,28 @@ export default function Result({ id }: { id: string }) {
         <button className="btn" onClick={() => app.go({ name: 'wizard', id })}>← Ubah pengaturan</button>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 space-y-5">
+        <section className="card space-y-3" aria-label="Buat PPTX">
+          <h2 className="h2">Ingin file PowerPoint? Pilih salah satu</h2>
+          <div className="rounded-xl border border-stone-200 p-4">
+            <h3 className="text-sm font-semibold">Cara 1 — Buat PPTX di sini (warna, logo, dan gambar sesuai pengaturan)</h3>
+            <ol className="hint mt-2 list-decimal space-y-1 pl-4">
+              <li>Salin prompt JSON, tempel di Gemini, lalu kirim.</li>
+              <li>Salin seluruh jawaban JSON dari Gemini.</li>
+              <li>Tempel di bawah, lalu klik Download PPTX.</li>
+            </ol>
+            <button className="btn mt-3" onClick={() => doCopy(o.full, 'Prompt JSON')}>1. Salin prompt JSON</button>
+            <textarea aria-label="Jawaban JSON dari Gemini" className="input mt-3 h-32 font-mono text-xs" spellCheck={false} placeholder='Tempel jawaban Gemini di sini: { "presentation": …, "slides": [ … ] }'
+              value={p.answer ?? ''} onChange={e => { setPptError(''); app.saveProject({ ...p, answer: e.target.value, updatedAt: Date.now() }); }} />
+            {pptError && <p role="alert" className="mt-2 text-sm text-red-700">{pptError}</p>}
+            <button className="btn btn-primary mt-3" disabled={building || !p.answer?.trim()} onClick={pptx}>{building ? 'Menyusun PPTX…' : 'Download PPTX'}</button>
+          </div>
+          <div className="rounded-xl border border-stone-200 p-4">
+            <h3 className="text-sm font-semibold">Cara 2 — Gemini yang membuat slidenya</h3>
+            <p className="hint mt-1">Di Gemini pilih Canvas, lampirkan file dari folder assets, lalu tempel prompt ini. Ekspor ke Google Slides, kemudian File → Download → .pptx. Tata letak dari Gemini bisa berbeda dari preview.</p>
+            <button className="btn mt-3" onClick={() => doCopy(slidePrompt(o), 'Prompt untuk slide')}>Copy Prompt untuk Slide Gemini</button>
+          </div>
+        </section>
         <section className="card min-w-0 !p-0">
           <div role="tablist" className="flex overflow-x-auto border-b border-stone-200 px-2">
             {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={`border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap ${tab === k ? 'border-stone-900' : 'border-transparent text-stone-500'}`} onClick={() => { setTab(k); setEditing(false); }}>{l}</button>)}
@@ -67,12 +101,13 @@ export default function Result({ id }: { id: string }) {
             </div>
           )}
         </section>
+        </div>
         <aside className="card space-y-4" aria-label="Export to Gemini">
           <h2 className="text-sm font-bold tracking-widest">EXPORT TO GEMINI</h2>
           <ol className="hint list-decimal space-y-1 pl-4">
             <li>Unduh project package dan ekstrak.</li><li>Buka Gemini.</li>
             <li>{needs ? <b className="text-stone-800">Lampirkan sendiri gambar/logo dari folder assets.</b> : 'Proyek ini tidak memakai gambar.'}</li>
-            <li>Tempelkan Full Prompt, lalu kirim.</li>
+            <li>Ikuti Cara 1 atau Cara 2 untuk mendapatkan file PowerPoint.</li>
           </ol>
           <p className="rounded-lg bg-amber-50 p-3 text-[13px] text-amber-900">PPT Studio tidak mengirim apa pun ke Gemini. File yang tidak Anda lampirkan tidak akan terbaca oleh Gemini.</p>
           <div className="space-y-2">

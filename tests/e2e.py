@@ -110,6 +110,22 @@ with sync_playwright() as p:
     link=pg.get_by_role('link',name='Buka Gemini ↗'); ok(40,link.get_attribute('href')=='https://gemini.google.com/' and link.get_attribute('target')=='_blank','tombol Gemini')
     btn('Edit',exact=True).click(); ta=pg.get_by_label('Edit PPT JSON Prompt'); ta.fill(ta.input_value()+'\nCATATAN-EDIT'); btn('Selesai edit').click()
     btn('Copy Full Prompt').click(); ok('edit','CATATAN-EDIT' in clip(),'edit masuk ke Full Prompt')
+    btn('Copy Prompt untuk Slide Gemini').click(); sp=clip()
+    ok('slideprompt','Do NOT answer with JSON' in sp and 'Return ONE valid JSON' not in sp and 'CATATAN-EDIT' in sp and 'in English' in sp,'prompt slide tanpa perintah JSON')
+    box=pg.get_by_label('Jawaban JSON dari Gemini')
+    box.fill('{"slides": [ {"title": "potong'); btn('Download PPTX').click(); expect(pg.get_by_role('alert')).to_contain_text('JSON'); ok('badjson',True,'JSON rusak ditolak jelas')
+    for i,s in enumerate(spec['slides']):
+        s['main_message']=f'Pesan utama slide {i+1} yang ditulis oleh AI'
+        s['supporting_points']=['Poin pendukung pertama yang cukup panjang untuk diuji','Poin kedua','Poin ketiga'] if 0<i<7 and i!=2 else []
+    spec['slides'][3]['data']=[{'tahun':'2026','nilai':'[Data belum tersedia]'}]
+    box.fill('Berikut hasilnya:\n```json\n'+json.dumps(spec)+'\n```')
+    from pptx import Presentation
+    deck=Presentation(dl(btn('Download PPTX'))); shutil.copy(OUT+'/Strategi_Digitalisasi.pptx',OUT+'/deck.pptx')
+    words=['\n'.join(sh.text_frame.text for sh in s.shapes if sh.has_text_frame) for s in deck.slides]
+    ok('pptx',len(deck.slides)==8 and 'Pesan utama slide 5' in words[4] and 'Poin kedua' in words[4] and 'Data belum tersedia' in words[3],'PPTX 8 slide berisi teks AI')
+    pics=[[sh.image.blob for sh in s.shapes if sh.shape_type==13] for s in deck.slides]
+    ok('pptx-img',all(len(x)>=1 for x in pics) and len(pics[2])>=2 and len(pics[4])>=2,'logo di semua slide, gambar di slide 3 dan 5: '+str([len(x) for x in pics]))
+    ok('pptx-size',abs(deck.slide_width/deck.slide_height-4/3)<0.01,'rasio 4:3')
     expect(pg.get_by_text('Saved',exact=True)).to_be_visible()
     # STORAGE
     pg.reload(); expect(pg.get_by_role('tablist')).to_be_visible(); ok(41,'sudah diedit' in pg.inner_text('main'),'bertahan setelah refresh')

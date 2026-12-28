@@ -22,7 +22,7 @@ export async function copy(text: string) {
 }
 
 export const settingsJson = (p: Project, brand?: Brand) => {
-  const { outputs: _o, history: _h, content, ...rest } = p;
+  const { outputs: _o, history: _h, answer: _a, content, ...rest } = p;
   return JSON.stringify({ ...rest, content: { ...content, docText: content.docText.slice(0, 500000) }, brand: brand ? { brandName: brand.brandName, profileName: brand.profileName } : null }, null, 2);
 };
 

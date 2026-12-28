@@ -9,6 +9,10 @@ Seluruh aplikasi ada dalam satu file `index.html` (hasil build).
 
 Data pengguna terikat pada alamat website. Jika pindah domain, lakukan Export All Data lalu Import Backup.
 
+## Mendapatkan file PowerPoint
+- **Di PPT Studio:** tempel jawaban JSON dari Gemini pada halaman hasil, lalu *Download PPTX*.
+- **Di Gemini Canvas:** pakai tombol *Copy Prompt untuk Slide Gemini*, ekspor ke Google Slides, lalu unduh sebagai .pptx.
+
 ## Pengembangan
     npm ci
     npm run dev

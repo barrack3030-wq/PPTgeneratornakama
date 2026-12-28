@@ -170,4 +170,16 @@ export function generate(p: Project, brand: Brand | undefined, assets: Asset[]):
 }
 export const fullPrompt = (json: string, visual: string, man: string) =>
   `${json}\n---\n\nUse the following visual direction when filling the specification (the output is still the single JSON object).\n\n${visual}\n---\n\n${man}`;
+/** Versi siap tempel ke Gemini Canvas: minta slide deck, bukan JSON. Diturunkan dari hasil (termasuk editan). */
+export function slidePrompt(o: Pick<Outputs, 'json' | 'visual' | 'manifest'>) {
+  const rules = `## Output rules
+1. Create the actual presentation as a slide deck in Canvas. Do NOT answer with JSON, code, or a text outline.
+2. Build exactly the slides listed in SPECIFICATION, in that order, with its colors, layouts and logo placement.
+3. Write the on-slide text yourself from "title", "main_message" and "source_material"; do not show field names on slides.
+4. Write all slide text in ${/Write all slide text in (.*)\.$/m.exec(o.json)?.[1] ?? 'the language named in SPECIFICATION'}.
+
+`;
+  const body = o.json.replace(/^# PPT JSON PROMPT/, '# BUATKAN SLIDE PRESENTASI').replace(/## Output rules[\s\S]*?(?=## Content rules)/, () => rules);
+  return `Buatkan presentasi (slide deck) di Canvas.\n\n${body}\n---\n\n${o.visual}\n---\n\n${o.manifest}`;
+}
 export const hasContent = (p: Project) => (p.content.mode === 'topic' ? !!p.content.topic.trim() : !!sourceText(p));

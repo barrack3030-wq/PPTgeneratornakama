@@ -17,5 +17,6 @@ export type Project = {
   content: Content; purpose: Purpose; style: string; visuals: string[];
   brandId: string; // '' = tanpa branding
   look: Look; advanced: Advanced; assignments: Record<string, Assignment>;
+  answer?: string; // jawaban JSON dari AI yang ditempel pengguna
   outputs?: Outputs; history: { at: number; full: string }[];
 };

@@ -18,7 +18,7 @@ export default function Home() {
         {recent && <div className="mt-3"><button className="btn" onClick={() => open(recent)}>Continue Recent Project: <b className="max-w-60 truncate">{recent.name}</b> →</button></div>}
       </section>
       <ol className="grid gap-3 sm:grid-cols-5">
-        {['Masukkan materi presentasi.', 'Pilih desain dan warna.', 'Tambahkan logo dan gambar.', 'Generate prompt.', 'Gunakan prompt di Gemini.'].map((t, i) => <li key={t} className="flex gap-3 text-sm sm:block"><span className="font-serif text-2xl text-amber-700">{i + 1}</span><p>{t}</p></li>)}
+        {['Masukkan materi presentasi.', 'Pilih desain dan warna.', 'Tambahkan logo dan gambar.', 'Generate prompt.', 'Gunakan di Gemini, lalu unduh PPTX.'].map((t, i) => <li key={t} className="flex gap-3 text-sm sm:block"><span className="font-serif text-2xl text-amber-700">{i + 1}</span><p>{t}</p></li>)}
       </ol>
       <section>
         <h2 className="h2 mb-3">Recent Projects</h2>
