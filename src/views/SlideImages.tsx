@@ -4,7 +4,7 @@ import type { Asset, Assignment, Brand, Project } from '../types';
 import { randomArt } from '../lib/art';
 import { uid } from '../lib/constants';
 import { buildOutline, placeAssets } from '../lib/outline';
-import { parseDeck } from '../lib/pptx';
+import { parseDeck } from '../lib/parse';
 import { fullPrompt, generate } from '../lib/prompts';
 import { Thumb } from '../ui';
 import { addImages } from './Assets';

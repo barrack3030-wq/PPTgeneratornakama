@@ -113,7 +113,7 @@ with sync_playwright() as p:
     btn('Copy Full Prompt').click(); ok('edit','CATATAN-EDIT' in clip(),'edit masuk ke Full Prompt')
     btn('Copy Prompt untuk Slide Gemini').click(); sp=clip()
     ok('slideprompt','Do NOT answer with JSON' in sp and 'Return ONE valid JSON' not in sp and 'CATATAN-EDIT' in sp and 'in English' in sp,'prompt slide tanpa perintah JSON')
-    box=pg.get_by_label('Jawaban JSON dari Gemini')
+    box=pg.get_by_label('Jawaban JSON dari AI')
     box.fill('{"slides": [ {"title": "potong'); btn('Download PPTX').click(); expect(pg.get_by_role('alert')).to_contain_text('JSON'); ok('badjson',True,'JSON rusak ditolak jelas')
     for i,s in enumerate(spec['slides']):
         s['main_message']=f'Pesan utama slide {i+1} yang ditulis oleh AI'

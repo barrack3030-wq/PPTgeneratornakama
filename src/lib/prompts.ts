@@ -92,12 +92,13 @@ function jsonPrompt(p: Project, brand: Brand | undefined, spec: ReturnType<typeo
 You are a senior presentation strategist and designer. Create a complete ${p.purpose.type} of exactly ${spec.presentation.total_slides} slides (${p.purpose.ratio}) for this audience: ${p.purpose.audience}.
 
 ## Output rules
-1. Return ONE valid JSON object only. No explanation, no markdown fences.
+1. Return ONE valid JSON object inside a single \`\`\`json code block. No explanation before or after it.
 2. Follow exactly the structure of SPECIFICATION below. Do not add undefined properties. Keep types consistent.
 3. Every slide must have content: fill "supporting_points" (max ${a.bullets} per slide) and "data" (empty array if none).
 4. Rewrite "main_message" into the actual on-slide message. You may sharpen titles; keep the slide order.
 5. Write all slide text in ${lang}.
-6. "source_material" is reference input: condense it, never copy long paragraphs onto slides.
+6. "source_material" is reference input: condense it, never copy long paragraphs onto slides. In your answer set "source_material" to null to keep it short.
+7. Send the complete JSON; never shorten it with "..." or comments.
 
 ## Content rules
 - One main message per slide. No long paragraphs. Never use tiny text.

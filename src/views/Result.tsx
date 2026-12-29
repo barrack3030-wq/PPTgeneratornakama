@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { useApp } from '../app-context';
 import type { Project } from '../types';
 import { fullPrompt, generate, hasLogo, slidePrompt } from '../lib/prompts';
-import { buildPptx, parseDeck } from '../lib/pptx';
+import { buildPptx } from '../lib/pptx';
+import { parseDeck } from '../lib/parse';
 import { backupZip, copy, download, projectZip, safeName, settingsJson } from '../lib/exports';
 
 import SlideImages from './SlideImages';
+
+const AI_LINKS = [['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/'], ['Copilot', 'https://copilot.microsoft.com/'], ['DeepSeek', 'https://chat.deepseek.com/']] as const;
 
 const TABS = [['json', 'PPT JSON Prompt', 'PPT_JSON_Prompt'], ['visual', 'Visual Prompts', 'Visual_Prompts'], ['manifest', 'Asset Manifest', 'Asset_Manifest']] as const;
 type Tab = (typeof TABS)[number][0];
@@ -68,18 +71,18 @@ export default function Result({ id }: { id: string }) {
           <div className="rounded-xl border border-stone-200 p-4">
             <h3 className="text-sm font-semibold">Cara 1 — Buat PPTX di sini (warna, logo, dan gambar sesuai pengaturan)</h3>
             <ol className="hint mt-2 list-decimal space-y-1 pl-4">
-              <li>Salin prompt JSON, tempel di Gemini, lalu kirim.</li>
-              <li>Salin seluruh jawaban JSON dari Gemini.</li>
+              <li>Salin prompt JSON, tempel di AI apa pun (Gemini, ChatGPT, Claude, Copilot, DeepSeek, dll.), lalu kirim.</li>
+              <li>Klik tombol salin pada blok kode jawabannya. Gambar tidak perlu dilampirkan ke AI; aplikasi yang memasukkannya.</li>
               <li>Tempel di bawah, lalu klik Download PPTX.</li>
             </ol>
             <button className="btn mt-3" onClick={() => doCopy(o.full, 'Prompt JSON')}>1. Salin prompt JSON</button>
-            <textarea aria-label="Jawaban JSON dari Gemini" className="input mt-3 h-32 font-mono text-xs" spellCheck={false} placeholder='Tempel jawaban Gemini di sini: { "presentation": …, "slides": [ … ] }'
+            <textarea aria-label="Jawaban JSON dari AI" className="input mt-3 h-32 font-mono text-xs" spellCheck={false} placeholder='Tempel jawaban AI di sini: { "presentation": …, "slides": [ … ] }'
               value={p.answer ?? ''} onChange={e => { setPptError(''); app.saveProject({ ...p, answer: e.target.value, updatedAt: Date.now() }); }} />
             {pptError && <p role="alert" className="mt-2 text-sm text-red-700">{pptError}</p>}
             <button className="btn btn-primary mt-3" disabled={building || !p.answer?.trim()} onClick={pptx}>{building ? 'Menyusun PPTX…' : 'Download PPTX'}</button>
           </div>
           <div className="rounded-xl border border-stone-200 p-4">
-            <h3 className="text-sm font-semibold">Cara 2 — Gemini yang membuat slidenya</h3>
+            <h3 className="text-sm font-semibold">Cara 2 — Gemini yang membuat slidenya (khusus Gemini Canvas)</h3>
             <p className="hint mt-1">Di Gemini pilih Canvas, lampirkan file dari folder assets, lalu tempel prompt ini. Ekspor ke Google Slides, kemudian File → Download → .pptx. Tata letak dari Gemini bisa berbeda dari preview.</p>
             <button className="btn mt-3" onClick={() => doCopy(slidePrompt(o), 'Prompt untuk slide')}>Copy Prompt untuk Slide Gemini</button>
           </div>
@@ -105,17 +108,18 @@ export default function Result({ id }: { id: string }) {
           )}
         </section>
         </div>
-        <aside className="card space-y-4" aria-label="Export to Gemini">
-          <h2 className="text-sm font-bold tracking-widest">EXPORT TO GEMINI</h2>
+        <aside className="card space-y-4" aria-label="Export ke AI">
+          <h2 className="text-sm font-bold tracking-widest">EXPORT KE AI</h2>
           <ol className="hint list-decimal space-y-1 pl-4">
-            <li>Unduh project package dan ekstrak.</li><li>Buka Gemini.</li>
+            <li>Unduh project package dan ekstrak.</li><li>Buka AI pilihan Anda.</li>
             <li>{needs ? <b className="text-stone-800">Lampirkan sendiri gambar/logo dari folder assets.</b> : 'Proyek ini tidak memakai gambar.'}</li>
             <li>Ikuti Cara 1 atau Cara 2 untuk mendapatkan file PowerPoint.</li>
           </ol>
-          <p className="rounded-lg bg-amber-50 p-3 text-[13px] text-amber-900">PPT Studio tidak mengirim apa pun ke Gemini. File yang tidak Anda lampirkan tidak akan terbaca oleh Gemini.</p>
+          <p className="rounded-lg bg-amber-50 p-3 text-[13px] text-amber-900">PPT Studio tidak mengirim apa pun ke AI. File yang tidak Anda lampirkan tidak akan terbaca oleh AI.</p>
           <div className="space-y-2">
             <button className="btn btn-primary w-full" disabled={zipping} onClick={zip}>{zipping ? 'Menyiapkan ZIP…' : 'Download Project Package (.zip)'}</button>
             <a className="btn w-full" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Buka Gemini ↗</a>
+            <div className="grid grid-cols-2 gap-2">{AI_LINKS.map(([name, url]) => <a key={name} className="btn" href={url} target="_blank" rel="noopener noreferrer">{name} ↗</a>)}</div>
           </div>
           <div className="space-y-1.5">
             <h3 className="label">Copy Prompt</h3>

@@ -13,12 +13,12 @@ export default function Home() {
     <div className="space-y-8">
       <section className="rounded-3xl border border-stone-200 bg-white px-6 py-12 text-center">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Turn Ideas Into Extraordinary Presentations.</h1>
-        <p className="mx-auto mt-3 max-w-xl text-stone-600">Susun prompt presentasi profesional untuk Gemini atau AI presentation tools lain, lengkap dengan identitas brand dan foto Anda.</p>
+        <p className="mx-auto mt-3 max-w-xl text-stone-600">Susun prompt presentasi profesional untuk AI apa pun, lengkap dengan identitas brand dan foto Anda.</p>
         <button className="btn btn-primary mt-7 !px-10 !py-4 !text-base tracking-wide" onClick={app.createProject}>+ CREATE NEW PRESENTATION</button>
         {recent && <div className="mt-3"><button className="btn" onClick={() => open(recent)}>Continue Recent Project: <b className="max-w-60 truncate">{recent.name}</b> →</button></div>}
       </section>
       <ol className="grid gap-3 sm:grid-cols-5">
-        {['Masukkan materi presentasi.', 'Pilih desain dan warna.', 'Tambahkan logo dan gambar.', 'Generate prompt.', 'Gunakan di Gemini, lalu unduh PPTX.'].map((t, i) => <li key={t} className="flex gap-3 text-sm sm:block"><span className="font-serif text-2xl text-amber-700">{i + 1}</span><p>{t}</p></li>)}
+        {['Masukkan materi presentasi.', 'Pilih desain dan warna.', 'Tambahkan logo dan gambar.', 'Generate prompt.', 'Gunakan di AI pilihan Anda, lalu unduh PPTX.'].map((t, i) => <li key={t} className="flex gap-3 text-sm sm:block"><span className="font-serif text-2xl text-amber-700">{i + 1}</span><p>{t}</p></li>)}
       </ol>
       <section>
         <h2 className="h2 mb-3">Recent Projects</h2>

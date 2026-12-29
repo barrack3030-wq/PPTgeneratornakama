@@ -2,28 +2,8 @@ import PptxGenJS from 'pptxgenjs';
 import type { Asset, Brand, LogoPos, Project } from '../types';
 import { gradientStops, loadImage, onHero } from './color';
 import { placeAssets } from './outline';
+import type { DeckSlide } from './parse';
 import { hasLogo } from './prompts';
-
-export type DeckSlide = { title: string; message: string; points: string[]; data: string[]; layout: string };
-
-const toText = (v: unknown): string =>
-  v == null ? '' : typeof v !== 'object' ? String(v).trim()
-    : Array.isArray(v) ? v.map(toText).filter(Boolean).join(', ')
-      : Object.entries(v).map(([k, x]) => `${k}: ${toText(x)}`).join(' · ');
-const toList = (v: unknown) => (Array.isArray(v) ? v : v ? [v] : []).map(toText).filter(Boolean);
-
-/** Baca jawaban AI: boleh ada pagar ```json atau kalimat pembuka di sekitar objeknya. */
-export function parseDeck(answer: string): DeckSlide[] {
-  const from = answer.indexOf('{'), to = answer.lastIndexOf('}');
-  if (from < 0 || to <= from) throw new Error('Tidak ditemukan JSON. Tempel seluruh jawaban Gemini, dari { sampai }.');
-  let data: { slides?: unknown };
-  try { data = JSON.parse(answer.slice(from, to + 1)); }
-  catch { throw new Error('JSON tidak valid, kemungkinan jawabannya terpotong. Minta Gemini mengirim ulang JSON lengkap.'); }
-  if (!Array.isArray(data.slides) || !data.slides.length) throw new Error('JSON tidak memiliki daftar "slides".');
-  return data.slides.map((s: Record<string, unknown>) => ({
-    title: toText(s?.title), message: toText(s?.main_message), points: toList(s?.supporting_points), data: toList(s?.data), layout: toText(s?.layout),
-  }));
-}
 
 /** Ubah ke PNG/JPEG (PowerPoint lama tidak membaca WEBP/SVG) dan ambil ukuran aslinya. */
 async function raster(blob: Blob) {
